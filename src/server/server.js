@@ -80,39 +80,29 @@ ${markdown}`;
 });
 
 /**
- * Executes `gh copilot suggest` safely using execFile (no shell injection).
+ * Executes `gh copilot -p <prompt> -s` in non-interactive mode.
+ * Flags:
+ *   -p  = non-interactive prompt (exits after completion)
+ *   -s  = silent mode (only agent response, no stats)
+ *   --no-ask-user = work autonomously without asking questions
  */
 function runCopilotCli(prompt) {
   return new Promise((resolve, reject) => {
-    const ghPath = process.platform === "win32" ? "gh.exe" : "gh";
+    const ghPath = process.platform === "win32"
+      ? (process.env.GH_PATH || "C:\\Program Files\\GitHub CLI\\gh.exe")
+      : "gh";
 
     execFile(
       ghPath,
-      ["copilot", "suggest", "-t", "gh", prompt],
+      ["copilot", "-p", prompt, "-s", "--no-ask-user"],
       {
-        timeout: 60000,
+        timeout: 120000,
         maxBuffer: 1024 * 1024,
         env: { ...process.env },
       },
       (error, stdout, stderr) => {
         if (error) {
-          // Try alternative: gh copilot explain (for older versions)
-          execFile(
-            ghPath,
-            ["copilot", "explain", prompt],
-            {
-              timeout: 60000,
-              maxBuffer: 1024 * 1024,
-              env: { ...process.env },
-            },
-            (error2, stdout2, stderr2) => {
-              if (error2) {
-                reject(new Error(stderr2 || stderr || error2.message || error.message));
-                return;
-              }
-              resolve(stdout2.trim());
-            }
-          );
+          reject(new Error(stderr || error.message));
           return;
         }
         resolve(stdout.trim());
