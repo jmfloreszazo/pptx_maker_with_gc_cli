@@ -3,11 +3,12 @@ import { buildPresentation } from "../utils/slide-builder";
 
 const SERVER_URL = "http://localhost:3001";
 
-Office.onReady((info) => {
-  if (info.host === Office.HostType.PowerPoint) {
-    initApp();
-  }
-});
+// Initialize when Office is ready, or fallback for browser testing
+if (typeof Office !== "undefined") {
+  Office.onReady(() => initApp());
+} else {
+  document.addEventListener("DOMContentLoaded", () => initApp());
+}
 
 function initApp() {
   document.getElementById("md-file").addEventListener("change", handleFileUpload);
@@ -25,6 +26,7 @@ function handleFileUpload(event) {
   reader.onload = (e) => {
     document.getElementById("md-input").value = e.target.result;
     showToast("Archivo cargado correctamente", "success");
+    handlePreview();
   };
   reader.onerror = () => showToast("Error al leer el archivo", "error");
   reader.readAsText(file);
@@ -64,6 +66,8 @@ async function handleCopilotGenerate() {
     statusEl.className = "status success";
     statusEl.textContent = "Markdown generado con Copilot CLI";
     showToast("Contenido generado con Copilot CLI", "success");
+    // Auto-preview the generated slides
+    handlePreview();
   } catch (error) {
     statusEl.className = "status error";
     statusEl.textContent = `Error: ${error.message}`;

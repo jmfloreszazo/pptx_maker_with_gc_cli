@@ -33,12 +33,23 @@ Esto inicia dos servicios:
 
 ### 2. Cargar el Add-in en PowerPoint
 
-**Opción A — Sideload automático:**
+**Opción recomendada — Sideload con debugging (abre PowerPoint automáticamente):**
 ```bash
-npm run sideload
+npx office-addin-debugging start manifest.xml
+```
+Este comando:
+- Registra el add-in para debugging
+- Abre PowerPoint automáticamente con el add-in ya cargado
+- El panel lateral (taskpane) aparece listo para usar
+
+> **Nota:** La primera vez puede pedir permisos de administrador para la excepción de loopback. Si falla, el add-in suele cargarse de todas formas.
+
+Para detener el debugging:
+```bash
+npx office-addin-debugging stop manifest.xml
 ```
 
-**Opción B — Carga manual:**
+**Opción alternativa — Sideload manual:**
 1. Abre PowerPoint
 2. Ve a **Insertar → Obtener complementos → Cargar mi complemento**
 3. Selecciona el archivo `manifest.xml` de este proyecto
@@ -101,7 +112,7 @@ Ve el archivo `examples/demo.md` para un ejemplo completo. Puedes cargarlo direc
 │   │   └── taskpane.js       ← Lógica principal
 │   └── utils/
 │       ├── md-parser.js      ← Parser de Markdown → slides
-│       └── slide-builder.js  ← Constructor de slides (Office.js)
+│       └── slide-builder.js  ← Constructor de slides (pptxgenjs)
 └── examples/
     └── demo.md               ← Markdown de ejemplo
 ```
@@ -115,6 +126,8 @@ Ve el archivo `examples/demo.md` para un ejemplo completo. Puedes cargarlo direc
 | `npm run start:server` | Solo el servidor backend |
 | `npm run start:addin` | Solo el webpack dev server |
 | `npm run sideload` | Instala certificados y carga el add-in |
+| `npx office-addin-debugging start manifest.xml` | **Recomendado:** Abre PowerPoint con el add-in cargado |
+| `npx office-addin-debugging stop manifest.xml` | Detiene el debugging del add-in |
 
 ## API del servidor
 

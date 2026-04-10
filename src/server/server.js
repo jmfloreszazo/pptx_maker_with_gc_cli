@@ -2,6 +2,7 @@ const express = require("express");
 const cors = require("cors");
 const { execFile } = require("child_process");
 const path = require("path");
+const os = require("os");
 
 const app = express();
 const PORT = 3001;
@@ -80,28 +81,63 @@ ${markdown}`;
 });
 
 /**
- * Executes `gh copilot -p <prompt> -s` in non-interactive mode.
+ * Resolves the GH_TOKEN from `gh auth token` at startup so the copilot
+ * binary can authenticate without needing gh CLI in PATH at runtime.
+ */
+let cachedGhToken = null;
+
+function getGhToken() {
+  return new Promise((resolve, reject) => {
+    const ghPath = "C:\\Program Files\\GitHub CLI\\gh.exe";
+    execFile(ghPath, ["auth", "token"], { timeout: 10000 }, (err, stdout) => {
+      if (err) {
+        reject(new Error("No se pudo obtener el token de gh. Ejecuta 'gh auth login' primero."));
+        return;
+      }
+      resolve(stdout.trim());
+    });
+  });
+}
+
+/**
+ * Executes the Copilot CLI binary in non-interactive mode.
  * Flags:
  *   -p  = non-interactive prompt (exits after completion)
  *   -s  = silent mode (only agent response, no stats)
  *   --no-ask-user = work autonomously without asking questions
  */
 function runCopilotCli(prompt) {
-  return new Promise((resolve, reject) => {
-    const ghPath = process.platform === "win32"
-      ? (process.env.GH_PATH || "C:\\Program Files\\GitHub CLI\\gh.exe")
-      : "gh";
+  return new Promise(async (resolve, reject) => {
+    try {
+      if (!cachedGhToken) {
+        cachedGhToken = await getGhToken();
+      }
+    } catch (e) {
+      reject(e);
+      return;
+    }
+
+    const copilotPath = process.env.COPILOT_PATH ||
+      path.join(os.homedir(), "AppData", "Local", "GitHub CLI", "copilot", "copilot.exe");
+
+    const env = {
+      ...process.env,
+      GH_TOKEN: cachedGhToken,
+    };
+
+    console.log(`Ejecutando copilot: -p "${prompt.substring(0, 50)}..." -s --no-ask-user`);
 
     execFile(
-      ghPath,
-      ["copilot", "-p", prompt, "-s", "--no-ask-user"],
+      copilotPath,
+      ["-p", prompt, "-s", "--no-ask-user"],
       {
         timeout: 120000,
         maxBuffer: 1024 * 1024,
-        env: { ...process.env },
+        env,
       },
       (error, stdout, stderr) => {
         if (error) {
+          console.error("Copilot stderr:", stderr);
           reject(new Error(stderr || error.message));
           return;
         }

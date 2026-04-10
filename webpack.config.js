@@ -1,4 +1,5 @@
 const path = require("path");
+const webpack = require("webpack");
 const HtmlWebpackPlugin = require("html-webpack-plugin");
 const CopyWebpackPlugin = require("copy-webpack-plugin");
 const devCerts = require("office-addin-dev-certs");
@@ -18,6 +19,14 @@ module.exports = async (env, options) => {
     },
     resolve: {
       extensions: [".js"],
+      fallback: {
+        fs: false,
+        https: false,
+        http: false,
+        stream: false,
+        zlib: false,
+        path: false,
+      },
     },
     module: {
       rules: [
@@ -37,7 +46,11 @@ module.exports = async (env, options) => {
         },
       ],
     },
+    // pptxgenjs uses node: scheme imports — strip prefix so fallback handles them
     plugins: [
+      new webpack.NormalModuleReplacementPlugin(/^node:/, (resource) => {
+        resource.request = resource.request.replace(/^node:/, "");
+      }),
       new HtmlWebpackPlugin({
         template: "./src/taskpane/taskpane.html",
         filename: "taskpane.html",
