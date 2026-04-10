@@ -15,6 +15,76 @@ function initApp() {
   document.getElementById("btn-copilot").addEventListener("click", handleCopilotGenerate);
   document.getElementById("btn-preview").addEventListener("click", handlePreview);
   document.getElementById("btn-generate").addEventListener("click", handleGenerate);
+
+  // Load agents and skills from server
+  loadAgentsAndSkills();
+}
+
+// --- Load Agents & Skills from server ---
+async function loadAgentsAndSkills() {
+  try {
+    const [agentsRes, skillsRes] = await Promise.all([
+      fetch(`${SERVER_URL}/api/agents`),
+      fetch(`${SERVER_URL}/api/skills`),
+    ]);
+
+    if (agentsRes.ok) {
+      const { agents, activeAgentId } = await agentsRes.json();
+      const select = document.getElementById("agent-select");
+      select.innerHTML = agents
+        .map((a) => `<option value="${a.id}" ${a.id === activeAgentId ? "selected" : ""}>${a.name}</option>`)
+        .join("");
+      select.addEventListener("change", () => {
+        updateAgentDescription(agents, select.value);
+        syncConfig();
+      });
+      updateAgentDescription(agents, activeAgentId);
+    }
+
+    if (skillsRes.ok) {
+      const { skills, activeSkillIds } = await skillsRes.json();
+      const container = document.getElementById("skills-container");
+      container.innerHTML = skills
+        .map(
+          (s) =>
+            `<span class="skill-chip ${activeSkillIds.includes(s.id) ? "active" : ""}" data-skill-id="${s.id}" title="${s.description}">
+              <span class="chip-check">${activeSkillIds.includes(s.id) ? "✓" : ""}</span>${s.name}
+            </span>`
+        )
+        .join("");
+
+      container.querySelectorAll(".skill-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          chip.classList.toggle("active");
+          chip.querySelector(".chip-check").textContent = chip.classList.contains("active") ? "✓" : "";
+          syncConfig();
+        });
+      });
+    }
+  } catch (e) {
+    console.warn("No se pudieron cargar agentes/skills:", e.message);
+  }
+}
+
+function updateAgentDescription(agents, agentId) {
+  const agent = agents.find((a) => a.id === agentId);
+  const descEl = document.getElementById("agent-description");
+  descEl.textContent = agent ? agent.description : "";
+}
+
+async function syncConfig() {
+  const agentId = document.getElementById("agent-select").value;
+  const skillIds = Array.from(document.querySelectorAll(".skill-chip.active")).map((el) => el.dataset.skillId);
+
+  try {
+    await fetch(`${SERVER_URL}/api/config`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ agentId, skillIds }),
+    });
+  } catch (e) {
+    console.warn("Error al sincronizar config:", e.message);
+  }
 }
 
 // --- File upload ---

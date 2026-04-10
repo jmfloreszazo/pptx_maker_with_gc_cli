@@ -280,3 +280,86 @@ footer {
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
+
+/* Agent & Skills config */
+.agent-skill-config {
+  background: #f0f6ff;
+  border: 1px solid #c8ddf5;
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+
+.config-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.config-row label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #444;
+  white-space: nowrap;
+  min-width: 70px;
+}
+
+.config-description {
+  font-size: 11px;
+  color: #666;
+  font-style: italic;
+  margin: 0 0 8px 78px;
+  padding: 0;
+}
+
+#agent-select {
+  flex: 1;
+  padding: 6px 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 12px;
+  background: #fff;
+  cursor: pointer;
+}
+
+#agent-select:focus {
+  outline: none;
+  border-color: #0078d4;
+}
+
+.skills-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 1;
+}
+
+.skill-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 16px;
+  font-size: 11px;
+  cursor: pointer;
+  border: 1px solid #ccc;
+  background: #fff;
+  transition: all 0.2s;
+  user-select: none;
+}
+
+.skill-chip:hover {
+  border-color: #0078d4;
+  background: #f0f6ff;
+}
+
+.skill-chip.active {
+  background: #0078d4;
+  color: #fff;
+  border-color: #0078d4;
+}
+
+.skill-chip .chip-check {
+  font-size: 10px;
+}
