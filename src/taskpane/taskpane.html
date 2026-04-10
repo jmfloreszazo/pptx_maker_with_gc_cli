@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PPTX Maker</title>
+  <link rel="stylesheet" href="taskpane.css"/>
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+</head>
+<body>
+  <div id="app">
+    <header>
+      <h1>📊 PPTX Maker</h1>
+      <p class="subtitle">Markdown → Presentación</p>
+    </header>
+
+    <section id="section-md">
+      <h2>1. Cargar Markdown</h2>
+      <div class="input-group">
+        <input type="file" id="md-file" accept=".md,.markdown,.txt"/>
+        <span class="divider">o pega tu contenido:</span>
+        <textarea id="md-input" rows="10" placeholder="# Título de la presentación
+
+## Diapositiva 1
+- Punto uno
+- Punto dos
+
+## Diapositiva 2
+- Más contenido
+- **Texto en negrita**
+
+### Sub-sección
+1. Lista numerada
+2. Otro ítem"></textarea>
+      </div>
+    </section>
+
+    <section id="section-copilot">
+      <h2>2. GitHub Copilot CLI (opcional)</h2>
+      <div class="input-group">
+        <textarea id="copilot-prompt" rows="3" placeholder="Ej: Genera 5 diapositivas sobre inteligencia artificial para una audiencia técnica"></textarea>
+        <button id="btn-copilot" class="btn btn-secondary">
+          🤖 Generar con Copilot CLI
+        </button>
+        <div id="copilot-status" class="status hidden"></div>
+      </div>
+    </section>
+
+    <section id="section-options">
+      <h2>3. Opciones</h2>
+      <div class="options-grid">
+        <label>
+          <input type="checkbox" id="opt-title-slide" checked/>
+          Diapositiva de título
+        </label>
+        <label>
+          <input type="checkbox" id="opt-auto-images" checked/>
+          Procesar imágenes del MD
+        </label>
+      </div>
+    </section>
+
+    <section id="section-preview">
+      <h2>4. Vista previa</h2>
+      <div id="preview-container">
+        <p class="placeholder">La vista previa aparecerá aquí...</p>
+      </div>
+    </section>
+
+    <footer>
+      <button id="btn-preview" class="btn btn-outline">👁 Vista previa</button>
+      <button id="btn-generate" class="btn btn-primary">🚀 Crear Presentación</button>
+    </footer>
+
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <script src="taskpane.js"></script>
+</body>
+</html>
